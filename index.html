@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pure HTML/CSS 3D Showcase</title>
+  <style>
+    /* Reset */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background:#05030a; 
+      color:#e6e6f0;
+      display:grid;place-items:center;min-height:100vh;
+      -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+      overflow:hidden;
+    }
+
+    /* Scene wrapper */
+    .scene{
+      width:min(980px,92vw);
+      aspect-ratio:16/10;
+      perspective:1400px; /* strong 3D depth */
+      position:relative;
+      border-radius:18px;
+      overflow:hidden;
+      background:linear-gradient(180deg, rgba(18,12,30,0.45), rgba(8,4,16,0.6));
+      box-shadow: 0 10px 40px rgba(0,0,0,0.6), 0 2px 0 rgba(255,255,255,0.02) inset;
+      padding:28px;
+      display:flex;align-items:center;justify-content:center;
+      gap:28px;
+    }
+
+    /* Neon grid floor */
+    .floor{
+      position:absolute;left:0;right:0;bottom:0;height:40%;
+      transform-origin:top center;
+      transform:translateZ(-220px) rotateX(72deg) translateY(6%);
+      background:
+        linear-gradient(transparent, rgba(0,0,0,0.55)),
+        radial-gradient(ellipse at 50% 0%, rgba(255,80,200,0.06), transparent 30%);
+      pointer-events:none;
+    }
+    .floor::before{
+      content:"";position:absolute;inset:0;background:
+        linear-gradient(0deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      mix-blend-mode:overlay;
+    }
+    .grid{
+      position:absolute;inset:0;background-image:
+        linear-gradient(transparent 76%, rgba(255,80,200,0.06) 77%),
+        linear-gradient(90deg, transparent 76%, rgba(100,200,255,0.04) 77%);
+      background-size:40px 40px, 40px 40px;
+      opacity:0.9;transform:translateZ(0);
+      mask-image: linear-gradient(180deg, rgba(0,0,0,1), rgba(0,0,0,0.25));
+    }
+
+    /* Center column for the cube */
+    .stage{
+      width:46%;height:86%;position:relative;display:flex;align-items:center;justify-content:center;
+      transform-style:preserve-3d; /* necessary for 3D children */
+    }
+
+    /* Rotating 3D cube */
+    .cube{
+      width:280px;height:280px;position:relative;transform-style:preserve-3d;
+      transform: rotateX(-12deg) rotateY(18deg) translateZ(0);
+      animation:spin 10s linear infinite;
+    }
+    .cube:hover{animation-play-state:paused}
+
+    .cube .face{
+      position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:#0e0019;
+      font-size:28px;border-radius:12px;backface-visibility:hidden;box-shadow:0 6px 20px rgba(0,0,0,0.6);
+    }
+
+    /* each face uses gradients for depth and neon edges */
+    .cube .front{background:linear-gradient(180deg,#ffe6ff,#ffd9ff);transform:translateZ(140px)}
+    .cube .back{background:linear-gradient(180deg,#d9f6ff,#bfefff);transform:rotateY(180deg) translateZ(140px)}
+    .cube .right{background:linear-gradient(180deg,#d8ffd9,#bfffc7);transform:rotateY(90deg) translateZ(140px)}
+    .cube .left{background:linear-gradient(180deg,#fff2d9,#ffe8bf);transform:rotateY(-90deg) translateZ(140px)}
+    .cube .top{background:linear-gradient(180deg,#f0d9ff,#e6c9ff);transform:rotateX(90deg) translateZ(140px)}
+    .cube .bottom{background:linear-gradient(180deg,#d9e9ff,#cfe2ff);transform:rotateX(-90deg) translateZ(140px)}
+
+    /* subtle neon rim using pseudo element */
+    .cube .face::after{
+      content:"";position:absolute;inset:6px;border-radius:10px;pointer-events:none;
+      background:linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0));
+      mix-blend-mode:overlay;filter:blur(4px);
+    }
+
+    @keyframes spin{
+      from{transform: rotateX(-12deg) rotateY(18deg) rotateZ(0)}
+      to{transform: rotateX(-12deg) rotateY(378deg) rotateZ(0)}
+    }
+
+    /* Right info panel */
+    .info{
+      width:44%;height:86%;position:relative;padding:28px;border-radius:12px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+      display:flex;flex-direction:column;gap:18px;justify-content:center;align-items:flex-start;
+      transform:translateZ(60px);
+    }
+
+    h1{font-size:22px;margin-bottom:6px;color:#fff}
+    p.lead{opacity:0.85;line-height:1.5}
+
+    /* neon badges */
+    .badges{display:flex;gap:10px;margin-top:10px}
+    .badge{padding:8px 12px;border-radius:999px;font-weight:600;background:linear-gradient(90deg,#ff6ad5,#7be4ff);color:#0b0010;box-shadow:0 4px 20px rgba(123,229,255,0.08)}
+
+    /* small animated ring behind cube for extra depth */
+    .halo{
+      position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) translateZ(-120px);
+      width:520px;height:520px;border-radius:50%;filter:blur(38px);opacity:0.22;
+      background:conic-gradient(from 90deg, rgba(255,110,200,0.18), rgba(120,200,255,0.18), rgba(170,120,255,0.18));
+      animation:haloShift 9s linear infinite;
+      pointer-events:none;
+    }
+    @keyframes haloShift{from{transform:translate(-50%,-50%) rotate(0) translateZ(-120px)}to{transform:translate(-50%,-50%) rotate(360deg) translateZ(-120px)}}
+
+    /* Tiny controls: toggle speed using checkbox (pure html input) */
+    .controls{position:absolute;left:14px;top:14px;display:flex;gap:10px;align-items:center}
+    .controls input{appearance:none;width:44px;height:26px;border-radius:999px;background:linear-gradient(180deg,#222,#14121a);position:relative;cursor:pointer;outline:none;border:1px solid rgba(255,255,255,0.03)}
+    .controls input:before{content:"";position:absolute;left:4px;top:4px;width:18px;height:18px;border-radius:50%;background:#fff;transition:all .25s;box-shadow:0 3px 10px rgba(0,0,0,0.6)}
+    .controls input:checked{background:linear-gradient(90deg,#6effa8,#7be4ff)}
+    .controls input:checked:before{transform:translateX(18px);background:#08121d}
+    .controls label{font-size:13px;color:#bfc7d9}
+
+    /* When toggle is checked, speed up animation via sibling selector */
+    #fast:checked ~ .scene .cube{animation-duration:3.8s}
+    #fast:checked ~ .scene .halo{animation-duration:2.8s}
+
+    /* responsive tweaks */
+    @media (max-width:880px){
+      .scene{flex-direction:column;height:86vh;padding:18px}
+      .stage,.info{width:100%;height:48%;}
+      .cube{width:200px;height:200px}
+    }
+
+    /* decorative footer */
+    .credit{position:absolute;right:12px;bottom:12px;font-size:12px;color:rgba(255,255,255,0.5)}
+  </style>
+</head>
+<body>
+  <!-- small pure-HTML control -->
+  <div class="controls">
+    <input id="fast" type="checkbox" aria-label="speed toggle">
+    <label for="fast">Speed boost</label>
+  </div>
+
+  <div class="scene">
+    <div class="halo" aria-hidden="true"></div>
+    <div class="stage" role="img" aria-label="rotating 3D cube">
+      <div class="cube" aria-hidden="false">
+        <div class="face front">Front</div>
+        <div class="face back">Back</div>
+        <div class="face right">Right</div>
+        <div class="face left">Left</div>
+        <div class="face top">Top</div>
+        <div class="face bottom">Bottom</div>
+      </div>
+    </div>
+
+    <div class="info">
+      <h1>Pure HTML/CSS 3D Showcase</h1>
+      <p class="lead">This demo uses only HTML and CSS (no external JS). It leverages CSS 3D transforms, perspective, and keyframe animations to create a strong 3D appearance. Hover the cube to pause, or toggle "Speed boost" to spin faster.</p>
+      <div class="badges">
+        <div class="badge">CSS 3D</div>
+        <div class="badge">No JS</div>
+        <div class="badge">Responsive</div>
+      </div>
+      <p style="opacity:.7;margin-top:8px;font-size:13px">Tip: Open this file in a modern browser (Chrome, Edge, Firefox, Safari) for best performance.</p>
+      <div style="margin-top:12px;font-size:13px;color:rgba(255,255,255,0.6)">
+        <strong>Interaction</strong>
+        <ul style="margin-top:8px;line-height:1.5;opacity:.85">
+          <li>Hover cube to pause rotation</li>
+          <li>Toggle speed to accelerate the animations</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="floor" aria-hidden="true">
+      <div class="grid"></div>
+    </div>
+
+    <div class="credit">Made with &lt;3 — pure HTML/CSS</div>
+  </div>
+</body>
+</html>
